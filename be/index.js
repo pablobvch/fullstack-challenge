@@ -20,7 +20,7 @@ app.get("/transactions", (req, res) => {
 app.post("/transactions", (req, res) => {
   const { amount, description } = req.body;
 
-  if (!amount || !description) {
+  if (!amount || !description || isNaN(amount) || amount <= 0) {
     return res.status(400).json({ error: "Invalid input" });
   }
 

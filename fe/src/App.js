@@ -4,10 +4,11 @@ function App() {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Cargar transacciones al inicio
   useEffect(() => {
     const fetchTransactions = async () => {
+      setLoading(true);
       try {
         const res = await fetch("http://localhost:4000/transactions");
         const data = await res.json();
@@ -15,11 +16,11 @@ function App() {
       } catch (error) {
         console.error("Error fetching transactions:", error);
       }
+      setLoading(false);
     };
     fetchTransactions();
   }, []);
 
-  // Enviar nueva transacción
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -27,8 +28,13 @@ function App() {
       alert("Please enter a valid amount and description");
       return;
     }
+    if (parseFloat(amount) <= 0) {
+      alert("Amount must be a positive number");
+      return;
+    }
 
     try {
+      setLoading(true);
       const res = await fetch("http://localhost:4000/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -45,10 +51,12 @@ function App() {
     } catch (error) {
       console.error("Error saving transaction:", error);
     }
+    setLoading(false);
   };
 
   return (
     <>
+      {loading && <div>Loading...</div>}
       <div className="App">
         <form onSubmit={handleSubmit}>
           <label>Amount: </label>
